@@ -1,0 +1,100 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local player = Players.LocalPlayer
+local brainrots = ReplicatedStorage:WaitForChild("Brainrots")
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "DeltaBrainrotSpawner"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local main = Instance.new("Frame")
+main.Size = UDim2.new(0, 280, 0, 300)
+main.Position = UDim2.new(0.5, -140, 0.5, -150)
+main.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
+main.BorderSizePixel = 0
+main.Parent = gui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 12)
+corner.Parent = main
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 45)
+title.BackgroundTransparency = 1
+title.Text = "DELTA"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.TextSize = 22
+title.Font = Enum.Font.GothamBold
+title.Parent = main
+
+local selectedBrainrot = nil
+
+local selected = Instance.new("TextLabel")
+selected.Size = UDim2.new(0, 240, 0, 40)
+selected.Position = UDim2.new(0.5, -120, 0, 55)
+selected.BackgroundColor3 = Color3.fromRGB(40, 40, 48)
+selected.Text = "Brainrot auswählen"
+selected.TextColor3 = Color3.fromRGB(255, 255, 255)
+selected.TextSize = 14
+selected.Parent = main
+
+local list = Instance.new("ScrollingFrame")
+list.Size = UDim2.new(0, 240, 0, 100)
+list.Position = UDim2.new(0.5, -120, 0, 100)
+list.BackgroundColor3 = Color3.fromRGB(30, 30, 36)
+list.ScrollBarThickness = 5
+list.Parent = main
+
+local layout = Instance.new("UIListLayout")
+layout.Parent = list
+
+for _, brainrot in ipairs(brainrots:GetChildren()) do
+	if brainrot:IsA("Model") then
+
+		local button = Instance.new("TextButton")
+		button.Size = UDim2.new(1, -10, 0, 30)
+		button.Text = brainrot.Name
+		button.TextColor3 = Color3.new(1, 1, 1)
+		button.BackgroundColor3 = Color3.fromRGB(55, 55, 65)
+		button.TextSize = 13
+		button.Parent = list
+
+		button.MouseButton1Click:Connect(function()
+			selectedBrainrot = brainrot.Name
+			selected.Text = "Ausgewählt: " .. brainrot.Name
+		end)
+	end
+end
+
+local spawnButton = Instance.new("TextButton")
+spawnButton.Size = UDim2.new(0, 240, 0, 45)
+spawnButton.Position = UDim2.new(0.5, -120, 0, 215)
+spawnButton.Text = "SPAWN BRAINROT"
+spawnButton.TextColor3 = Color3.new(1, 1, 1)
+spawnButton.TextSize = 15
+spawnButton.Font = Enum.Font.GothamBold
+spawnButton.BackgroundColor3 = Color3.fromRGB(60, 60, 75)
+spawnButton.Parent = main
+
+spawnButton.MouseButton1Click:Connect(function()
+	if not selectedBrainrot then
+		return
+	end
+
+	local original = brainrots:FindFirstChild(selectedBrainrot)
+
+	if original then
+		local clone = original:Clone()
+		clone.Parent = workspace
+
+		if clone:IsA("Model") and player.Character then
+			local root = player.Character:FindFirstChild("HumanoidRootPart")
+
+			if root then
+				clone:PivotTo(root.CFrame * CFrame.new(0, 0, -8))
+			end
+		end
+	end
+end)
